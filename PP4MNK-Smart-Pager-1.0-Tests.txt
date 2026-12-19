@@ -1,0 +1,39 @@
+PP4MNK Smart Pager 1.0 — VALIDACIÓN
+
+Entorno de pruebas: Debian GNU/Linux 13 (trixie), x86_64.
+Se descargó e inspeccionó el código upstream XFCE Panel 4.20.4 y libwnck 43.2.
+El sistema de pruebas dispone del plugin XFCE libpager.so con constructor
+wnck_pager_new_with_handle y dependencia libwnck-3.so.0.
+
+REALIZADO
+[OK] Compilación con GCC -Wall -Wextra -Werror; sin errores ni avisos.
+[OK] Enlace con bibliotecas de ejecución GTK3, libwnck, GObject y Cairo.
+[OK] readelf: copia del plugin importa pp4m_pager_new_with_handle y carga
+     libpp4m-p.so.0; la biblioteca libwnck original también se carga.
+[OK] ldd -r de la copia adaptada: ningún símbolo sin resolver o biblioteca ausente.
+[OK] Carga de la copia con ctypes.CDLL y resolución de xfce_panel_module_init.
+[OK] Pruebas del callback real de dibujo con Cairo sobre buffer ARGB, usando
+     estados GTK/libwnck simulados y geometría 7680x1080:
+     - 4 viewports vacíos: cuatro números visibles;
+     - ventana en 1 o 3: desaparece sólo el número afectado;
+     - desplazamiento de viewport y ventana que atraviesa dos zonas;
+     - estados hidden y skip-pager, ventana pinned, cierre de última ventana;
+     - layout no admitido: no se añaden números.
+[OK] Activación/restauración sobre copia temporal: guardado SHA-256,
+     idempotencia, rechazo de entrada incompatible y protección contra
+     sobrescribir un fichero actualizado; restauración byte a byte.
+[OK] Archivo PET: gzip/tar, comprobación del MD5 añadido y contenido.
+
+PENDIENTE EN EL PC DEL USUARIO
+[ ] Instalar mediante Puppy Package Manager, comprobando pinstall y puninstall.
+[ ] Dibujo real del WnckPager dentro de XFCE/Fusilli: números centrados,
+    miniaturas, repintado al mover/cerrar/minimizar, cambio de viewport.
+[ ] Cubo, scroll, selección, temas, escalado del panel, arrastrar ventanas.
+[ ] Persistencia de Puppy PUPMODE=13 tras guardar sesión y reiniciar.
+[ ] Restauración tras desinstalación real mediante Puppy Package Manager.
+
+Se intentó iniciar un Xorg de prueba con controlador dummy, pero el entorno
+no permitió crear el socket del servidor X. No se ha ejecutado una sesión
+real de Fusilli ni se ha confirmado visualmente el panel del usuario.
+Por tanto se entrega como beta técnica 1.0, no como una versión validada
+definitivamente para incorporar a la ISO de producción.

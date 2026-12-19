@@ -1,0 +1,118 @@
+PP4MNK SMART PAGER 1.0 — BETA TÉCNICA
+Desarrollado para Trixie64_XFCE_FUSILLI — PP4MNK
+Licencia del código propio: GPL-3.0-or-later
+
+OBJETIVO
+Cada viewport vacío del pager de XFCE muestra un número blanco en negrita,
+centrado, con un contorno oscuro. Si existe una miniatura en esa zona, el
+número desaparece; al desaparecer la última miniatura, vuelve. Una ventana
+que ocupa dos zonas puede ocultar los dos números. Las ventanas ocultas y
+las marcadas skip-pager se omiten, como en libwnck. No es un marcador sobre
+el escritorio, sino una adición al dibujo del selector de espacios de trabajo.
+
+ENTORNO OBJETIVO
+  XFCE Panel 4.20.4, GTK3, libwnck3 (API WnckHandle, >=43), x86_64, X11.
+  Fusilli: un espacio de trabajo EWMH dividido en 4 viewports horizontales
+  (7680x1080 / 1920x1080), plugin-4 = pager, una fila, miniaturas activadas.
+  Otros números de viewports enteros se detectan automáticamente (hasta 64).
+  Si el gestor presenta múltiples workspaces EWMH (p. ej. XFWM4 convencional)
+  o geometría no divisible, el plugin dibuja como siempre, sin números extra.
+  No soporta Wayland ni el modo de nombres/botones sin miniaturas.
+  Dependencias de ejecución: Python 3, ldd, bibliotecas originales de GTK3,
+  libwnck, GObject y Cairo. NO requiere instalar compilador ni paquetes -dev.
+
+INSTALACIÓN (en Puppy/Trixie64_XFCE_FUSILLI como root)
+1. Guarda una sesión antes de probar, o haz una copia de tu savefile/savefolder.
+2. Instala el PET con un clic. El pinstall.sh intenta activar el adaptador,
+   verifica su enlace antes de reemplazar el archivo y guarda el original.
+   Log: /tmp/pp4mnk-smart-pager-install.log
+3. Comprueba en una terminal:
+       pp4mnk-smart-pager status
+   Si dice ENABLED, reinicia el panel (no el gestor de ventanas):
+       xfce4-panel --restart
+   No se reinicia automáticamente durante la instalación.
+4. Si el panel no responde, utiliza una terminal con Ctrl+Alt+T o una TTY.
+5. Con PUPMODE=13, guarda la sesión cuando hayas comprobado el funcionamiento.
+   Si el log indica fallo, ejecuta:
+       pp4mnk-smart-pager check
+   No fuerces el cambio manualmente. El archivo original no se modifica
+   si el formato esperado o la comprobación de enlace fallan.
+
+PRUEBA EN EL EQUIPO REAL
+  - Vacía las cuatro zonas; deben aparecer 1 2 3 4.
+  - Abre Thunar en el escritorio 1: desaparece el 1, queda su miniatura.
+  - Cambia al escritorio 3 con el pager o la rueda; abre una ventana.
+  - Cierra/minimiza las ventanas y comprueba la reaparición de números.
+  - Arrastra una ventana entre viewports, si Fusilli lo permite.
+  - Comprueba el cubo, las miniaturas, el clic y el desplazamiento.
+  - Reinicia panel y sistema, guarda sesión, y comprueba persistencia.
+
+RESTAURACIÓN / DESINSTALACIÓN
+  Antes de desinstalar el PET desde Puppy Package Manager, se recomienda:
+       pp4mnk-smart-pager restore
+       xfce4-panel --restart
+  El hook puninstall.sh también intenta restaurar desde una copia independiente.
+  Si el comando no existe después de desinstalar, usa:
+       python3 /var/lib/pp4mnk-smart-pager/restore.py restore
+       xfce4-panel --restart
+  Si el panel no arranca, desde una TTY ejecuta el comando de restauración y
+  vuelve a la sesión X o reinicia. No uses --restart desde una TTY sin DISPLAY.
+  Si es necesario, puedes comprobar la copia con sha256sum:
+       /var/lib/pp4mnk-smart-pager/libpager.so.original
+  state.json almacena SHA-256 del original y de la copia modificada.
+  La restauración sólo sustituye el archivo si coincide con el hash modificado;
+  nunca sobreescribe una actualización de XFCE ni un archivo de terceros.
+  La copia de recuperación no se elimina automáticamente al desinstalar.
+  Para actualizar XFCE, restaura primero y desinstala este PET. No reinstales
+  automáticamente sobre una versión diferente: requiere nueva validación.
+
+IMPLEMENTACIÓN
+  No hay nuevos procesos permanentes ni temporizadores. El adaptador
+  libpp4m-p.so.0 enlaza las bibliotecas instaladas y devuelve el WnckPager real.
+  Añade una señal draw-after que dibuja exclusivamente los números de las
+  zonas vacías. Libwnck sigue dibujando miniaturas, gestionando eventos y
+  desencadenando los repintados. Se usan coordenadas EWMH/libwnck, incluyendo
+  el desplazamiento del viewport activo y la extensión real de cada miniatura.
+  Actualmente el cálculo replica la geometría del pager con sombra por
+  defecto (GTK_SHADOW_NONE) y espacio virtual único.
+
+  No se recompila ni reemplaza libwnck, ni se edita el código de Fusilli.
+  La activación crea una copia modificada* de libpager.so del propio equipo
+  mediante dos redirecciones de cadenas ELF de igual longitud: una dependencia
+  dinámica y una importación de constructor. Se verifica ELF64 x86_64,
+  tabla dinámica, símbolo importado no versionado, GNU hash, y enlace ldd -r.
+  No se altera el código máquina original ni se instala un libpager.so
+  distribuido precompilado. El original se conserva y se compara por SHA-256.
+  *Esta intervención en la copia ELF es una adaptación técnica experimental,
+  no un método oficial de XFCE. Se evita modificar el original en el sitio;
+  se sustituye atómicamente después de las comprobaciones. Es específica
+  del formato y constructor indicados, no un parche universal.
+
+FUENTES DE REFERENCIA (consultadas para verificar la integración)
+  XFCE Panel 4.20.4: https://archive.xfce.org/src/xfce/xfce4-panel/4.20/
+  plugins/pager/pager.c, creación del WnckPager y comportamiento por defecto.
+  libwnck 43.2: https://download.gnome.org/sources/libwnck/43/
+  libwnck/pager.c, disposición de viewports, visibilidad y escala.
+  Los binarios/código de XFCE y libwnck siguen bajo sus licencias originales.
+  Este paquete distribuye únicamente código/binario propio y scripts de
+  PP4MNK; no contiene copias de las bibliotecas originales de XFCE/libwnck.
+
+COMPILACIÓN (en Trixie x86_64)
+  ./build.sh
+  gcc -Wall -Wextra -Werror -std=c11 -O2 test-draw.c -l:libcairo.so.2 -o test-draw
+  ./test-draw
+  python3 test-manager.py
+  El código usa declaraciones ABI públicas básicas para enlazar directamente
+  con las bibliotecas de ejecución sin cabeceras GTK instaladas. Requiere GCC
+  y bibliotecas runtime para compilar. El test-manager usa el pager del sistema
+  como entrada y prueba sobre copias temporales, no exige root.
+  La fuente se entrega para auditoría, modificación y redistribución.
+
+ENGLISH SUMMARY
+  PP4MNK Smart Pager adds centered white numbers to empty Fusilli viewports
+  in the original XFCE miniature pager. Numbers disappear when thumbnails
+  occupy the corresponding viewport. The native pager retains all input
+  handling. The PET performs a narrowly scoped, reversible ELF adaptation
+  on the local XFCE plugin and saves the original. Tested on Debian Trixie
+  x86_64 at compilation, dynamic-loading and simulated-drawing levels.
+  Real Fusilli GUI testing is still pending. Restore before uninstall/update.
